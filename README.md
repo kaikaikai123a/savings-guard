@@ -44,10 +44,40 @@ forge build          # solc 0.8.29, reactive-lib-omni vendored under lib/reactiv
 ./scripts/deploy.sh  # full deployment + trigger instructions (needs funding, see NOTES.md)
 ```
 
+## Deployment (live on testnets, 2026-11-29)
+
+| Contract | Network | Address |
+|---|---|---|
+| SavingsVault | Ethereum Sepolia (11155111) | `0x995f2D3F799d70a13C3B3c2920C0068415ce17d4` |
+| SavingsWatcher | Reactive Lasna (5318007) | `0x96769fC230688022057D403efbC17d0BB322c857` |
+| SavingsBoard | Ethereum Sepolia (11155111) | `0xa234ac387d0fdf0540e4b1012ac8318222893C14` |
+
+All three contracts are Sourcify-verified (exact match). Goal: 0.02 ETH.
+The watcher is funded with ~0.96 lREACT and the board with ~0.005 ETH for
+callback fees, so the loop keeps running unattended.
+
+### Proof of the full loop (origin event → reactive tx → callbacks)
+
+Deposit #1 — 0.021 ETH (crosses the goal, both callbacks fire):
+
+- Deposit (Sepolia): `0xd9cb3ecd367802cf14739edaeedfd43584cdb8486ac5d0d68f124c75f3d84ac1`
+- Reactive tx (Lasna, `DepositSeen` + callback requests): `0xb26548874e5efc5ba3e97203de3c54e249728bdcde867bff277c2ecd52b10d1d`
+- Callback `recordDeposit` (Sepolia): `0xaecfcfcde091b4510a60157c7e6d452cbb1963498d7b7fd12eb92dd295f7c6fd`
+- Callback `recordMilestone` (Sepolia): `0xe4a62efc555ea7def91e6bb1e558576879c1a6a0bf3595a08fb8f07a7f4f64db`
+
+Deposit #2 — 0.001 ETH (below goal, only `recordDeposit` fires):
+
+- Deposit (Sepolia): `0xbfd6402ce0922da6344d59557bc8d38b59e5ef1300d84c6b082feed78518dc99`
+- Reactive tx (Lasna): `0xf6689a1b6fbc2faf57e06f062db1ceb9112975edd14d054f12f52a698ef300f2`
+- Callback `recordDeposit` (Sepolia): `0xc40f7707495c82292f6b4caa082ba396343126aa71f95ed27bd75f4b02a9bc03`
+
+After the demo the deposits were withdrawn in full
+(`0x701ebf54977fb24bbba4f6dd4da1b5d4fce9b226ffb77f1daf753ea06d3873ef`) —
+the automation observes funds, it never custodies them. Board state after
+both deposits: `totalOf = 0.022 ETH`, `countOf = 2`, `milestoneOf = true`.
+
 ## Status
 
-Contracts compile cleanly against the official `reactive-lib-omni`.
-Deployment to Lasna + Sepolia is scripted and one command away; it is
-currently blocked only on testnet funding for the deployer wallet
-(`0x26188466Ee5672D475F76BF943B64a073245bDfb`, balance 0). See `NOTES.md`
-for the checklist, the funding routes, and the demo outline.
+Deployed and verified end-to-end on Sepolia + Lasna (see above). Remaining
+for the buildathon submission: demo video (< 3 min) and the DoraHacks
+submission form. See `NOTES.md` for the full checklist.
